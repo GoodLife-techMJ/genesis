@@ -1,0 +1,50 @@
+// 第十四章以後共用的舞台零件：平地、橡樹林、屋裡、鏡頭、人群。場景檔只要從這裡拿
+import { G, T, env, tweenEnv, tween, wait, until, bg, onUpdate, rig, clamp, lerp, smooth, snapCamera, lampA, lampB, camera } from './engine.js';
+import { makeTerrain, makeFlora, makeWater, Actor, groundAt, beam, glyph, refs } from './world.js';
+import { S, say, goal, pointer, age, tally } from './story.js';
+import { spawn, me, input, face } from './hero.js';
+import { play, setMood } from './audio.js';
+import { R, P, near, fade, toMarker, sunTo, title, vnoise, skyline, plant, petals, Person } from './stagecraft.js';
+import { sunOn } from './ch02.js';
+import { talk, above } from './ch03.js';
+import { gather, fly, carry, fire, wind, presence, work } from './ch04.js';
+import { warm } from './ch05.js';
+import { Beast, bird } from './ch07.js';
+import { at, atlas, canaan, at2, Glows } from './atlas.js';
+import { P2, fit, mouth, chatter, eyeAt, later, mk, DAY, EVEN, DARK } from './ch11.js';
+import { camTo, begin, MORN, lampV, trail, camel, focus, band, spots, altarAt } from './ch12.js';
+import { flocks, behind, men, pitch, veil, glint, dustUp, brink, valley, ridge, GOLD, YB, rv } from './ch13.js';
+export { G, T, env, tweenEnv, tween, wait, until, bg, onUpdate, rig, clamp, lerp, smooth, snapCamera, lampA, lampB, camera, makeTerrain, makeFlora, makeWater, Actor, groundAt, beam, glyph, refs, S, say, goal, pointer, age, tally, spawn, me, input, face, play, setMood, R, P, near, fade, toMarker, sunTo, title, vnoise, skyline, plant, petals, Person, sunOn, talk, above, gather, fly, carry, fire, wind, presence, work, warm, Beast, bird, at, atlas, canaan, at2, Glows, P2, fit, mouth, chatter, eyeAt, later, mk, DAY, EVEN, DARK, camTo, begin, MORN, lampV, trail, camel, focus, band, spots, altarAt, flocks, behind, men, pitch, veil, glint, dustUp, brink, valley, ridge, GOLD, YB, rv };
+
+export const NIGHT2 = { ...DARK, top: '#0c1236', mid: '#223064', bot: '#6c5c84', fog: '#38427a', stars: 0.9, fogN: 26, fogF: 130 };
+export const DUSK2 = { ...EVEN, top: '#28346c', mid: '#a8788c', bot: '#ffb884', fog: '#a88c88', stars: 0.4 };
+// 平地：大部分的場景都從這裡開始
+export function field(e, o = {}) {
+  const { x0 = -28, w = 92, z0 = -30, d = 66, hill = 3, base = 0.46, gv = 0.6, path = 0, n = 1100, fl = 0.3, cr = 0.06, s = 0.78, sky = 6, minH = 0.45 } = o, h = o.h || ((x, z) => 0.75 + (vnoise(x * 0.2 + 3, z * 0.24) > 0.74 && z > 3.8 ? 0.25 : 0) + smooth(-8, -18, z) * vnoise(x * 0.13 + 4, z * 0.16) * hill);
+  begin(e, { pitch: 10, up: 2.4, half: 5.4, ...o.cam }); if (o.sun) sunOn(o.sun[0], P2() ? o.sun[1] : o.sun[2] ?? o.sun[1] * 0.75); const tr = makeTerrain({ x0, w, z0, d, h, green: 0, ...o.t });
+  for (let x = x0; x < x0 + w; x += 1.6) for (let z = z0 + 1; z < z0 + d; z += 1.6) tr.paint(x, z, 2.4, base + vnoise(x * 0.24 + 5, z * 0.24) * gv + (o.g ? o.g(x, z) : 0)); if (path) for (let x = x0; x < x0 + w; x += 1.1) tr.paint(x, 0.9 + Math.sin(x * 0.3) * 0.3, 1.5, -path); if (o.water) makeWater({ heightTex: tr.htex, hBox: tr.hBox }); if (n) makeFlora(n, { x0: x0 + 13, x1: x0 + w - 20, z0: -9, z1: 7, minH, flowers: fl, crop: cr, s }); if (sky) skyline(sky, true, 0.86); return tr;
+}
+export const oaks = (l = [[-9, -5.6, 1.1, 2], [-2.6, -7, 1.24, 1], [6.4, -5.6, 1.36, 3], [15.4, -7.2, 1.2, 2], [23.4, -5.6, 1.3, 1], [31.6, -6.6, 1.2, 3], [39, -5.6, 1.2, 2]]) => l.map(([x, z, s, k]) => new Actor('veg:oak:' + k, x, z, { scale: s, sway: 0.03 }));
+export function enter(x, z, b0, b1, sp = 3.8, shift = 1.4) { spawn(x, z, { bounds: [b0, b1, -0.3, 4.6], dir: 'side' }); me.speed = sp; rig.shiftX = shift; snapCamera(); }
+// 鎖住旅人，鏡頭移到 x；s = [直式寬, 橫式寬, 要放得下的高]
+export function look(x, s, { d = 2.4, dist = 21, up = [3, 2.8], y, turn = 'up', flip = false, pitch } = {}) {
+  input.lock = true; if (turn) face(turn, flip); let e = rig.target; if (e === me.p || !e?.pan) { e = eyeAt(me.p.x + rig.shiftX, y ?? Math.max(0.75, me.p.y)); rig.shiftX = 0; } bg(e.pan(x, d)); bg(camTo({ half: fit(P2() ? s[0] : s[1], s[2]), dist, up: P2() ? up[0] : up[1], ...(pitch ? { pitch } : {}) }, d)); return e;
+}
+export function release(shift = 1.4, s = [5.6, 8.6, 6.8], { d = 2, dist = 20, up = 2.6, sp, pitch } = {}) { const e = rig.target; if (e !== me.p) { rig.target = me.p; rig.shiftX = e.x - me.p.x; } if (sp) me.speed = sp; bg(camTo({ shiftX: shift, half: fit(P2() ? s[0] : s[1], s[2]), dist, up, ...(pitch ? { pitch } : {}) }, d)); input.lock = false; }
+export const tail = (F, d = 1.2, g = 0.86) => F.forEach((p, i) => p.follow(d + i * g)); // 一家人跟在後面
+export const line = (F, x, step = -1.3, z = -1, dir = 'side', flip = false) => F.forEach((p, i) => { p.stay(); p.rest = [dir, flip]; bg(p.go(x + i * step, z - (i % 2) * 0.4)); }); // 排好站定
+export const glow = (x, y, z, f = () => 1, { c = '#ffa850', dist = 13, k = 18, l = lampB } = {}) => onUpdate(() => { l.position.set(x, y, z); l.color.set(c); l.distance = dist; l.intensity = k * f() * (0.92 + 0.08 * Math.sin(G.time * 10)); }); // 火光
+export const rain = (rate, f) => onUpdate(dt => { for (let n = rate * dt; n > 0; n--) if (R() < n) P().emit(f()); });
+export const stars = (gl, n, x, w, { y = 9, h = 12, z = -14, d = 14, t = 3, c = ['#fff4d8', '#d8e4ff'] } = {}) => { for (let i = 0; i < n; i++) gl.add(x + (R() - 0.5) * w, y + R() * h, z - R() * d, c[i % 6 ? 0 : 1], G.time + R() * t, i % 31 ? 0.07 + R() * 0.08 : 0.32); };
+export const people = (l, o) => mk(l, { sp: 3.6, ...o });
+export const vanish = (p, d = 0.8) => tween(d, t => p.a.u.uBirth.value = Math.max(0.001, 1 - t)).then(() => { p.a.mesh.visible = false; });
+// 屋裡：一面泥磚牆，牆上有窗有門
+export function room(e, { door = 6, open = false, x1 = 26, warmK = 40, lampsAt = [0, 12, 19], day = false } = {}) {
+  begin({ ...DARK, top: '#0a0a18', mid: '#141226', bot: '#1c1626', fog: '#1a1420', hemi: '#d8b898', ground: '#4a3024', key: '#ffd8a8', hemiI: 0.95, keyI: 0.9, stars: 0, refl: 0, spark: 0, fogN: 30, fogF: 120, vig: 0.66, dof: 0.2, ...e }, { pitch: 9, up: 2.3, half: 5.2 }, true); const tr = makeTerrain({ x0: -14, w: x1 + 18, z0: -6, d: 34, h: () => 0.75, green: 0, sandTo: 2 });
+  for (let i = 0; i < Math.ceil((x1 + 18) / 12); i++) new Actor(i % 2 ? day ? 'room:day' : 'room:win' : 'room:jar', -8 + i * 11.94, -4, { y: 0.7, sink: 0, shadow: false, scale: 1 }); for (let i = 0; i < Math.ceil((x1 + 18) / 12); i++) for (let j = 1; j < 4; j++) new Actor(`roomup:${j}${day ? ':day' : ''}`, -8 + i * 11.94, -4.02, { y: 0.7 + j * 5.94, sink: 0, shadow: false, scale: 1 }); const D = { x: door, shut: new Actor('gate:shut', door, -3.7, { sink: 0 }), open: new Actor(day ? 'gate:day' : 'gate:open', door, -3.78, { sink: 0 }) }; D.shut.mesh.visible = !open; D.set = o => { D.shut.mesh.visible = !o; play(o ? 'creak' : 'thud'); }; const lit = { k: 1 }; lampsAt.forEach(x => lampV(x, -3)); glow((door + 6), 4.4, 1, () => lit.k, { c: '#ffb060', dist: 26, k: warmK }); return { tr, D, lit };
+}
+// 所多瑪：城牆、城門和一排房子（和第十三章是同一座城）
+export function sodom(CX, z = -4.8) {
+  const W = [[CX - 6.7, 'x'], [CX, 'gate'], [CX + 6.7, 'x'], [CX + 13.4, 'x']].map(([x, k]) => new Actor('citywall:' + k, x, z, { scale: 1.14 })), HS = [['house:4', -8, 1.2, 1], ['house:1', -3.6, 2, 1.06], ['tower:2', 0.6, 1.6, 1.1], ['house:6', 4.4, 2, 1], ['house:3', 9, 1.4, 1.06], ['tower:3', 13, 1.2, 1], ['house:5', -11.6, 0.6, 0.9]].map(([n, dx, y, s]) => new Actor(n, CX + dx, z - 2.6 - (y > 1.5 ? 1.6 : 0), { y, scale: s })), tw = new Actor('tower:1', CX - 10.6, z + 0.2, { scale: 1.06 }), gw = new Glows(60);
+  const o = { W, HS, tw, gw, lit(t = 1.6) { HS.forEach((q, i) => { later(i / HS.length * t, () => { if (q.cv.n < 2) return; q.u.uFrame.value = 1; [[-0.1, 2.9], [1.3, 2.9]].forEach(([dx, dy]) => gw.add(q.p.x + dx, q.p.y + dy, q.p.z + 0.3, '#ff9c3c', G.time, 0.7)); }); }); } }; return o;
+}
