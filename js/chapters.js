@@ -1,0 +1,41 @@
+// 章節登記表：新的一章只要多一份經文檔、一份劇本檔，再加進這裡
+import * as T1 from './scripture-gen01.js';
+import * as T2 from './scripture-gen02.js';
+import * as T3 from './scripture-gen03.js';
+import * as T4 from './scripture-gen04.js';
+import * as T5 from './scripture-gen05.js';
+import * as T6 from './scripture-gen06.js';
+import * as T7 from './scripture-gen07.js';
+import * as T8 from './scripture-gen08.js';
+import * as T9 from './scripture-gen09.js';
+import * as T10 from './scripture-gen10.js';
+import * as T11 from './scripture-gen11.js';
+import * as T12 from './scripture-gen12.js';
+import { SCENES as S1 } from './ch01.js';
+import { SCENES as S2 } from './ch02.js';
+import { SCENES as S3 } from './ch03.js';
+import { SCENES as S4 } from './ch04.js';
+import { SCENES as S5 } from './ch05.js';
+import { SCENES as S6 } from './ch06.js';
+import { SCENES as S7 } from './ch07.js';
+import { SCENES as S8 } from './ch08.js';
+import { SCENES as S9 } from './ch09.js';
+import { SCENES as S10 } from './ch10.js';
+import { SCENES as S11 } from './ch11.js';
+import { SCENES as S12 } from './ch12.js';
+import { G, abortAll, flash, tweenEnv, bg } from './engine.js';
+import { S, wipeUI } from './story.js';
+import { input } from './hero.js';
+import { BLUE, open } from './stagecraft.js';
+
+const mk = (t, scenes) => ({ ...t.CHAPTER, verses: t.VERSES, parts: t.PARTS, scenes });
+export const CHAPTERS = [mk(T1, S1), mk(T2, S2), mk(T3, S3), mk(T4, S4), mk(T5, S5), mk(T6, S6), mk(T7, S7), mk(T8, S8), mk(T9, S9), mk(T10, S10), mk(T11, S11), mk(T12, S12)];
+export const chapter = n => CHAPTERS[n - 1];
+
+export async function playFrom(n, part = 1) { // 從第 n 章的某一幕開始，走到那一章結束
+  abortAll(); wipeUI(); flash.white = 0; flash.black = 1; input.lock = false; const run = G.run, ch = S.ch = chapter(n), last = ch.parts.length;
+  try {
+    for (let i = part; i <= last; i++) { S.part = i; S.set = 0; await ch.scenes[i - 1](); if (run !== G.run) return; if (i < last) G.updates.clear(); wipeUI(); }
+    S.day = last + 1; S.onDay?.(S.day); S.onEnd?.(); bg(tweenEnv({ ...BLUE, rays: 0.1, ...ch.fin }, 4)); await open(3);
+  } catch (e) { if (typeof e !== 'symbol') throw e; }
+}
