@@ -31,7 +31,7 @@ function update(dt) {
   }
   a.frame(dt); shared.uHero.value.copy(p);
 }
-export function face(dir, flip = false) { me.a.dir = dir; me.a.setArt('hero:' + dir); me.a.flip = flip; }
+export function face(dir, flip = false) { me.want = [dir, flip]; me.a.dir = dir; me.a.setArt('hero:' + dir); me.a.flip = flip; }
 
 export function bindInput(el, stickEl) {
   const map = { ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', ArrowUp: 'u', w: 'u', W: 'u', ArrowDown: 'd', s: 'd', S: 'd' };

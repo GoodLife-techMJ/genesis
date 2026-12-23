@@ -23,7 +23,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 // ── 介面 ──
 function hud() {
   const p = S.ch.parts; $('count').textContent = `${heardOf(S.ch.num).size}／${S.ch.verses.length}`; $('where').textContent = p[S.day - 1]?.cn || '';
-  if ($('dots').children.length !== p.length) $('dots').replaceChildren(...p.map(() => document.createElement('i'))); [...$('dots').children].forEach((e, i) => e.className = i + 1 < S.day ? 'done' : i + 1 === S.day ? 'now' : '');
+  if ($('dots').children.length !== p.length) $('dots').replaceChildren(...p.map(() => document.createElement('i'))); $('dots').classList.toggle('many', p.length > 6); [...$('dots').children].forEach((e, i) => e.className = i + 1 < S.day ? 'done' : i + 1 === S.day ? 'now' : '');
 }
 S.onHeard = () => { save.read[S.ch.num] = [...heardOf(S.ch.num)]; store(); hud(); };
 S.onName = () => store();
@@ -56,7 +56,7 @@ function drawBook() {
     const h = document.createElement('header'), t = document.createElement('h3'), b = document.createElement('button'); t.textContent = `${d.cn}　${godText(d.name)}`; b.textContent = '從這裡開始'; b.onclick = () => start(tab, d.n); h.append(t, b); L.append(h);
     for (let n = d.verses[0]; n <= d.verses[1]; n++) { const p = document.createElement('p'), s = document.createElement('sup'); s.textContent = n; p.append(s, verseText(n, ch)); if (!got.has(n)) p.className = 'dim'; L.append(p); }
   }
-  if (ch.note) { const q = document.createElement('small'); q.textContent = ch.note; L.append(q); }
+  if (ch.note) { const q = document.createElement('small'); q.textContent = godText(ch.note); L.append(q); }
   const c = document.createElement('small'); c.textContent = '經文：FHL和合本，取自信望愛站 bible.fhl.net。字型：俐方體 11 號、思源宋體。'; L.append(c);
   document.querySelectorAll('[data-god]').forEach(b => b.setAttribute('aria-pressed', b.dataset.god === S.god));
   $('voice').setAttribute('aria-pressed', sound.voice); $('voice').textContent = sound.zh ? (sound.voice ? '朗讀：開' : '朗讀：關') : '此裝置沒有中文語音'; $('voice').disabled = !sound.zh;

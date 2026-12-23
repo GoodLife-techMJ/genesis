@@ -28,9 +28,14 @@ export const oaks = (l = [[-9, -5.6, 1.1, 2], [-2.6, -7, 1.24, 1], [6.4, -5.6, 1
 export function enter(x, z, b0, b1, sp = 3.8, shift = 1.4) { spawn(x, z, { bounds: [b0, b1, -0.3, 4.6], dir: 'side' }); me.speed = sp; rig.shiftX = shift; snapCamera(); }
 // 鎖住旅人，鏡頭移到 x；s = [直式寬, 橫式寬, 要放得下的高]
 export function look(x, s, { d = 2.4, dist = 21, up = [3, 2.8], y, turn = 'up', flip = false, pitch } = {}) {
-  input.lock = true; if (turn) face(turn, flip); let e = rig.target; if (e === me.p || !e?.pan) { e = eyeAt(me.p.x + rig.shiftX, y ?? Math.max(0.75, me.p.y)); rig.shiftX = 0; } bg(e.pan(x, d)); bg(camTo({ half: fit(P2() ? s[0] : s[1], s[2]), dist, up: P2() ? up[0] : up[1], ...(pitch ? { pitch } : {}) }, d)); return e;
+  input.lock = true; if (turn) face(turn, flip); let e = rig.target; if (e === me.p || !e?.pan) { e = eyeAt(me.p.x + rig.shiftX, y ?? Math.max(0.75, me.p.y)); rig.shiftX = 0; } bg(e.pan(x, d)); bg(camTo({ half: fit(P2() ? s[0] : s[1], s[2]), dist, up: P2() ? up[0] : up[1], ...(pitch ? { pitch } : {}) }, d)); stepIn(x, fit(P2() ? s[0] : s[1], s[2]), dist, d); return e;
 }
-export function release(shift = 1.4, s = [5.6, 8.6, 6.8], { d = 2, dist = 20, up = 2.6, sp, pitch } = {}) { const e = rig.target; if (e !== me.p) { rig.target = me.p; rig.shiftX = e.x - me.p.x; } if (sp) me.speed = sp; bg(camTo({ shiftX: shift, half: fit(P2() ? s[0] : s[1], s[2]), dist, up, ...(pitch ? { pitch } : {}) }, d)); input.lock = false; }
+// 直的螢幕比較窄：鏡頭停下來時旅人如果會落在畫面外，讓他自己走進來一點
+export function stepIn(x, half, dist = 21, d = 2) {
+  const w = half * (dist - me.p.z) / dist - 0.8, hx = clamp(clamp(me.p.x, x - w, x + w), me.bounds[0], me.bounds[1]), gap = Math.abs(hx - me.p.x); if (me.auto?.step) me.auto = null; if (gap < 0.12 || gap > 3.4 || me.sail) return;
+  if (d <= 0.2) { me.p.x = hx; return; } const a = me.auto = { x: hx, z: me.p.z, step: 1 }; later(3, () => { if (me.auto === a) me.auto = null; }); bg(until(() => me.auto !== a && !me.moving).then(() => { if (input.lock && me.want) face(...me.want); }));
+}
+export function release(shift = 1.4, s = [5.6, 8.6, 6.8], { d = 2, dist = 20, up = 2.6, sp, pitch } = {}) { const e = rig.target; if (e !== me.p) { rig.target = me.p; rig.shiftX = e.x - me.p.x; } if (me.auto?.step) me.auto = null; if (sp) me.speed = sp; bg(camTo({ shiftX: shift, half: fit(P2() ? s[0] : s[1], s[2]), dist, up, ...(pitch ? { pitch } : {}) }, d)); input.lock = false; }
 export const tail = (F, d = 1.2, g = 0.86) => F.forEach((p, i) => p.follow(d + i * g)); // 一家人跟在後面
 export const line = (F, x, step = -1.3, z = -1, dir = 'side', flip = false) => F.forEach((p, i) => { p.stay(); p.rest = [dir, flip]; bg(p.go(x + i * step, z - (i % 2) * 0.4)); }); // 排好站定
 export const glow = (x, y, z, f = () => 1, { c = '#ffa850', dist = 13, k = 18, l = lampB } = {}) => onUpdate(() => { l.position.set(x, y, z); l.color.set(c); l.distance = dist; l.intensity = k * f() * (0.92 + 0.08 * Math.sin(G.time * 10)); }); // 火光
@@ -48,3 +53,17 @@ export function sodom(CX, z = -4.8) {
   const W = [[CX - 6.7, 'x'], [CX, 'gate'], [CX + 6.7, 'x'], [CX + 13.4, 'x']].map(([x, k]) => new Actor('citywall:' + k, x, z, { scale: 1.14 })), HS = [['house:4', -8, 1.2, 1], ['house:1', -3.6, 2, 1.06], ['tower:2', 0.6, 1.6, 1.1], ['house:6', 4.4, 2, 1], ['house:3', 9, 1.4, 1.06], ['tower:3', 13, 1.2, 1], ['house:5', -11.6, 0.6, 0.9]].map(([n, dx, y, s]) => new Actor(n, CX + dx, z - 2.6 - (y > 1.5 ? 1.6 : 0), { y, scale: s })), tw = new Actor('tower:1', CX - 10.6, z + 0.2, { scale: 1.06 }), gw = new Glows(60);
   const o = { W, HS, tw, gw, lit(t = 1.6) { HS.forEach((q, i) => { later(i / HS.length * t, () => { if (q.cv.n < 2) return; q.u.uFrame.value = 1; [[-0.1, 2.9], [1.3, 2.9]].forEach(([dx, dy]) => gw.add(q.p.x + dx, q.p.y + dy, q.p.z + 0.3, '#ff9c3c', G.time, 0.7)); }); }); } }; return o;
 }
+// 帳棚裡面：織布的牆、柱子、地毯和燈
+export function tentroom(e, { x1 = 24, warmK = 36, lampsAt = [0, 13], glowAt = 7, poles = [-3.4, 5.4, 14.4, 23] } = {}) {
+  begin({ ...DARK, top: '#0a0a18', mid: '#141226', bot: '#1c1626', fog: '#1c1210', hemi: '#e0b890', ground: '#4a2c20', key: '#ffd8a8', hemiI: 0.95, keyI: 0.9, stars: 0, refl: 0, spark: 0, fogN: 30, fogF: 120, vig: 0.66, dof: 0.2, ...e }, { pitch: 9, up: 2.3, half: 5.2 }, true); const tr = makeTerrain({ x0: -14, w: x1 + 18, z0: -6, d: 34, h: () => 0.75, green: 0, sandTo: 2 });
+  for (let i = 0; i < Math.ceil((x1 + 18) / 12); i++) for (let j = 0; j < 4; j++) new Actor('tentin:' + Math.min(3, j + 1), -8 + i * 11.94, -4 - j * 0.01, { y: 0.7 + j * 5.94, sink: 0, shadow: false }); poles.forEach(x => new Actor('pole', x, -3.4, { sink: 0 })); [2, 11].forEach(x => new Actor('rug', x, -1.6, { sink: 0.62, shadow: false }));
+  const lit = { k: 1 }; lampsAt.forEach(x => lampV(x, -3)); glow(glowAt, 4.2, 1, () => lit.k, { c: '#ffb468', dist: 24, k: warmK }); return { tr, lit };
+}
+// 亮在天上的名字
+export const word = (t, x, y, z, o = {}) => { const s = o.size || 0.24, c = [...t], w = s * 13.4, gs = c.map((q, i) => glyph(q, x + (i - (c.length - 1) / 2) * w, y, z, { size: s, seed: i + 2, ...o })); return { gs, form: (d = 1.5) => gs.forEach((g, i) => later(i * 0.28, () => { play('star'); bg(g.form(d)); })), fade: (d = 1) => gs.forEach(g => bg(g.fade(d))) }; };
+// 牽著走的牲口：跟在旅人後面
+export const herd = (l, { gap = 1.5, z = 1.7, dir = -1 } = {}) => { const o = { on: true, l }; onUpdate(() => { if (o.on) o.l.forEach((b, i) => { const tx = me.p.x + dir * (1.6 + i * gap); if (Math.abs(tx - b.p.x) > 0.8) { b.to = [tx, z + (i % 2) * 0.9]; b.rest = tx < b.p.x; } }); }); return o; };
+export const pail = (p, k = 0.46, n = 'jar') => carry(n, p, 0.42, 0.55, { scale: k, sink: 0 });
+export { baby } from './ch04.js';
+// 已經築好的壇
+export const altarOn = (x, z) => { const A = altarAt(x, z); A.a.mesh.visible = true; A.a.u.uBirth.value = 1; return A; };

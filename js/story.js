@@ -4,7 +4,7 @@ import { speak, hush, canSpeak, play } from './audio.js';
 
 const $ = id => document.getElementById(id);
 export const S = { god: '上帝', heard: {}, ch: null, skip: 0, showing: 0, day: 0, part: 0, set: 0, onHeard: null };
-export const godText = t => S.god === '神' ? t : t.replaceAll('神', S.god);
+export const godText = t => S.god === '神' ? t : t.replace(/神(?!氣)/g, S.god);
 export const refText = n => `${S.ch.book} ${S.ch.num}:${n}`;
 export const heardOf = c => S.heard[c] ||= new Set();
 export const verseText = (n, ch = S.ch) => godText(ch.verses[n - 1].replaceAll('|', ''));
