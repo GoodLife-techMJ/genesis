@@ -190,9 +190,12 @@ function human(kind, ph, dir = 'down', closed = false, garb = 'light') {
   if (w) p.push(X([[9, 12 + y], [10, 12 + y]], '#b05848')); if (who.fl) p.push(X([[5, 5 + y], [14, 4 + y]], '#ffc6c4'), X([[6, 4 + y], [13, 5 + y]], '#fff0a8'));
   return regal(paint(20, 31, p), who, dir, y);
 }
-function bowing(kind, garb = 'light') { // 俯伏在地：側面，額頭貼近地面
-  const old = kind.endsWith('+'), who = (old ? WHO[kind.slice(0, -1)] : WHO[kind]) || {}, HH = HAIR[old ? 'grey' : who.hair || 'dark'], k = GARB[garb] || GARB.light, q = [C(4, 28.8, 12, 28.8, 1.6, 1.5, R.skin), C(18, 25.6, 26, 28.8, 1.5, 1.2, R.skin), P([[4, 21], [9, 18.4], [19, 22], [20, 27.6], [8, 28.6], [2.6, 27]], k, { bias: 0.12 }), E(21, 24.8, 4.6, 4.4, R.skin, { bias: 0.2 }), E(20, 22.6, 5.2, 3.6, HH, { noInk: 1 })];
-  if (who.w) q.push(E(15.4, 21.4, 4.6, 2.4, HH, { noInk: 1 })); if (who.band) q.push(X([[17, 24], [18, 23], [19, 23], [20, 22], [21, 22], [22, 22], [23, 22]], who.band)); return paint(28, 31, q);
+function bowing(kind, garb = 'light') { // 俯伏在地：跪著、雙手撐地、低頭（側面）
+  const old = kind.endsWith('+'), who = (old ? WHO[kind.slice(0, -1)] : WHO[kind]) || {}, HH = HAIR[old ? 'grey' : who.hair || 'dark'], k = GARB[garb] || GARB.light, q = [C(17.6, 20, 20, 28.8, 1.6, 1.3, R.skin, { bias: -0.16 }), C(4, 28.8, 12.4, 28.8, 1.7, 1.5, R.skin)];
+  if (who.w) q.push(E(16.4, 18.6, 4.4, 5, HH, { noInk: 1 }));
+  q.push(P([[5, 18.4], [12, 15], [20, 15.6], [21, 21], [14.4, 23], [13.6, 27.6], [3.4, 27.6], [3.2, 22]], k, { bias: 0.12 }), X([[13, 16], [13, 17], [13, 18], [13, 19], [13, 20], [13, 21], [12, 22]], k[0]), X(Array.from({ length: 9 }, (_, i) => [4 + i, 26]), k[0]), C(20, 19.4, 23.6, 28.8, 1.7, 1.4, R.skin));
+  q.push(E(24.4, 17.6, 4.9, 4.8, R.skin, { bias: 0.22 }), E(23.4, 14.4, 5.8, 3.6, HH, { noInk: 1 }), E(20.4, 17, 2.4, 3.6, HH, { noInk: 1 })); if (!who.w && !who.nb) q.push(E(26, 21.4, 2.8, 1.8, HH));
+  if (who.band) q.push(X([[19, 17], [20, 17], [21, 17], [22, 16], [23, 16], [24, 16], [25, 16], [26, 16], [27, 17], [28, 17]], who.band)); q.push(X([[26, 19], [27, 19]], '#241820')); return paint(31, 31, q);
 }
 function sitting(kind, garb) { // 盤腿坐著
   const f = human(kind, 0, 'down', false, garb), c = newCanvas(22, 31), g = c.getContext('2d'); g.drawImage(f, 0, 0, 20, 22, 1, 6, 20, 22); g.drawImage(paint(22, 31, [C(5, 28.2, 16, 28.8, 1.8, 1.6, R.skin), C(17, 28.2, 6, 28.8, 1.8, 1.6, R.skin), E(11, 26.4, 7.4, 2.4, GARB[garb] || GARB.light)]), 0, 0); return c;
