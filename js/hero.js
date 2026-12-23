@@ -8,7 +8,7 @@ export const input = { x: 0, y: 0, keys: new Set(), stick: null, lock: false };
 export const me = { a: null, p: null, vx: 0, vz: 0, bounds: [-99, 99, -4, 4], water: false, moving: false, speed: 3.5, stepT: 0, onStep: null, dist: 0, auto: null };
 
 export function spawn(x, z, { bounds, water = false, dir = 'down' } = {}) {
-  me.a = new Actor('hero:' + dir, x, z, { fps: 7 }); me.a.dir = dir; me.p = me.a.p; me.bounds = bounds || me.bounds; me.water = water; me.p.y = Math.max(0, groundAt(x, z)); me.vx = me.vz = 0; me.onStep = null; me.auto = null; me.speed = 3.5; me.sail = false; rig.target = me.p; input.lock = false; onUpdate(update); return me;
+  me.a = new Actor('hero:' + dir, x, z, { fps: 7 }); me.a.dir = dir; me.p = me.a.p; me.bounds = bounds || me.bounds; me.water = water; me.p.y = Math.max(0, groundAt(x, z)); me.vx = me.vz = 0; me.onStep = null; me.auto = null; me.speed = 3.5; me.sail = me.hold = false; rig.target = me.p; input.lock = false; onUpdate(update); return me;
 }
 function update(dt) {
   let ix = input.x, iz = input.y; const k = input.keys;
