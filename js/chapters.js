@@ -11,6 +11,7 @@ import * as T9 from './scripture-gen09.js';
 import * as T10 from './scripture-gen10.js';
 import * as T11 from './scripture-gen11.js';
 import * as T12 from './scripture-gen12.js';
+import * as T13 from './scripture-gen13.js';
 import { SCENES as S1 } from './ch01.js';
 import { SCENES as S2 } from './ch02.js';
 import { SCENES as S3 } from './ch03.js';
@@ -23,13 +24,14 @@ import { SCENES as S9 } from './ch09.js';
 import { SCENES as S10 } from './ch10.js';
 import { SCENES as S11 } from './ch11.js';
 import { SCENES as S12 } from './ch12.js';
+import { SCENES as S13 } from './ch13.js';
 import { G, abortAll, flash, tweenEnv, bg } from './engine.js';
 import { S, wipeUI } from './story.js';
 import { input } from './hero.js';
 import { BLUE, open } from './stagecraft.js';
 
 const mk = (t, scenes) => ({ ...t.CHAPTER, verses: t.VERSES, parts: t.PARTS, scenes });
-export const CHAPTERS = [mk(T1, S1), mk(T2, S2), mk(T3, S3), mk(T4, S4), mk(T5, S5), mk(T6, S6), mk(T7, S7), mk(T8, S8), mk(T9, S9), mk(T10, S10), mk(T11, S11), mk(T12, S12)];
+export const CHAPTERS = [mk(T1, S1), mk(T2, S2), mk(T3, S3), mk(T4, S4), mk(T5, S5), mk(T6, S6), mk(T7, S7), mk(T8, S8), mk(T9, S9), mk(T10, S10), mk(T11, S11), mk(T12, S12), mk(T13, S13)];
 export const chapter = n => CHAPTERS[n - 1];
 
 export async function playFrom(n, part = 1) { // 從第 n 章的某一幕開始，走到那一章結束

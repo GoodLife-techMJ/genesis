@@ -155,4 +155,5 @@ async function sent() {
   bg(tweenEnv({ ...DARK, top: '#141c4a', mid: '#4a4478', bot: '#c08878', fog: '#6c5c80', hemi: '#c0b4e8', ground: '#4a4058', key: '#ffc8a0', stars: 0.8, fogN: 34, fogF: 190 }, 4)); bg(sunTo(-0.3, -0.1, 3, 0)); const gl = new Glows(60), ss = [[50, 0.6], [53, 1.1], [56, 0.5]].map(([x, z]) => step(gl, x, z)); bg(camTo({ shiftX: 3.4, half: fit(P2() ? 6.4 : 10, 7.4), dist: 22, up: 3 }, 3)); a3.ai = s3.ai = null; a3.to = s3.to = null; a3.rest = s3.rest = ['side', false]; bg(a3.go(47.2, -0.9)); bg(s3.go(46, -1.1)); await wait(1.6); play('light'); setMood('night'); ss.forEach((s, i) => later(i * 1.1, () => s.light())); face('side'); await wait(5.4); await fade(1, 2.2);
 }
 
+export { low, camTo, begin, MORN, lampV, trail, camel, focus, band, spots, altarAt };
 export const SCENES = [call, depart, shechem, bethel, famine, egypt, sent];
