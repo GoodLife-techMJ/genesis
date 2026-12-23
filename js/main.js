@@ -16,7 +16,7 @@ S.god = save.god || '上帝'; sound.voice = save.voice ?? true; sound.on = save.
 if (!save.read) { save.read = {}; if (save.heard) save.read[1] = save.heard; if (save.day) save.at = [1, save.day]; } // 舊存檔（只有第一章時）照樣接得上
 for (const c in save.read) save.read[c].forEach(n => heardOf(c).add(n)); S.ch = chapter(1); S.names = save.names ||= {};
 
-setGlyphs(GLYPHS); initRenderer($('c')); makeSky(); makeParticles(); bindInput($('c'), $('stick'));
+setGlyphs(GLYPHS); try { initRenderer($('c')); } catch (e) { $('wait').textContent = '這個瀏覽器沒有開啟 3D 繪圖（WebGL），畫面出不來。請換最新版的 Safari、Chrome 或 Edge 再試一次。'; throw e; } makeSky(); makeParticles(); bindInput($('c'), $('stick'));
 const cnNum = n => { const d = '一二三四五六七八九', t = n / 10 | 0, o = n % 10; return (t > 1 ? d[t - 1] : '') + (t ? '十' : '') + (o ? d[o - 1] : ''); };
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
