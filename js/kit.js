@@ -12,6 +12,7 @@ import { warm } from './ch05.js';
 import { Beast, bird } from './ch07.js';
 import { at, atlas, canaan, at2, Glows } from './atlas.js';
 import { P2, fit, mouth, chatter, eyeAt, later, mk, DAY, EVEN, DARK } from './ch11.js';
+import { art } from './art.js';
 import { memphis, NILE, camTo, begin, MORN, lampV, trail, camel, focus, band, spots, altarAt } from './ch12.js';
 import { flocks, behind, men, pitch, veil, glint, dustUp, brink, valley, ridge, GOLD, YB, rv } from './ch13.js';
 export { memphis, NILE, G, T, env, tweenEnv, tween, wait, until, bg, onUpdate, rig, clamp, lerp, smooth, snapCamera, lampA, lampB, camera, makeTerrain, makeFlora, makeWater, Actor, groundAt, beam, glyph, refs, S, say, goal, pointer, age, tally, spawn, me, input, face, play, setMood, R, P, near, fade, toMarker, sunTo, title, vnoise, skyline, plant, petals, Person, sunOn, talk, above, gather, fly, carry, fire, wind, presence, work, warm, Beast, bird, at, atlas, canaan, at2, Glows, P2, fit, mouth, chatter, eyeAt, later, mk, DAY, EVEN, DARK, camTo, begin, MORN, lampV, trail, camel, focus, band, spots, altarAt, flocks, behind, men, pitch, veil, glint, dustUp, brink, valley, ridge, GOLD, YB, rv };
@@ -89,3 +90,22 @@ export function hall(e, { x1 = 30, cols = [-5.6, 3.4, 12.4, 21.4, 30], warmK = 3
   begin({ ...DAY, top: '#6a4c34', mid: '#9c7a4e', bot: '#c8a46c', fog: '#b08c58', hemi: '#ffeccc', ground: '#8a6844', key: '#ffe8b8', hemiI: 1.15, keyI: 1.3, stars: 0, refl: 0, spark: 0.1, fogN: 34, fogF: 130, vig: 0.5, dof: 0.2, ...e }, { pitch: 9, up: 2.4, half: 5.2 }, true); warm('hallwall', 'lotus'); const tr = makeTerrain({ x0: -16, w: x1 + 22, z0: -8, d: 34, h: () => 0.75, green: 0, sandTo: 2.4 });
   for (let i = 0; i < Math.ceil((x1 + 20) / 12); i++) { new Actor('hallwall', -10 + i * 11.94, -5, { y: 0.7, sink: 0, shadow: false }); for (let j = 0; j < 3; j++) new Actor('hallup:' + (j + 1), -10 + i * 11.94, -5.02, { y: 9.9 + j * 5.94, sink: 0, shadow: false }); } cols.forEach(x => new Actor('lotus', x, -3.7, { sink: 0, scale: 1.02 })); const lit = { k: 1 }; glow(gx, 4.6, 1, () => lit.k, { c: '#ffc070', dist: 26, k: warmK }); return { tr, lit };
 }
+
+// 像素圖做成的光影（夢裡的樣子、話裡提到的人、祝福裡的比方）：form 出現、to 調亮度、fade 消失
+export function figure(artName, x, y, z, { k: scale = 1, color = '#ffe2a0', flip = false } = {}) {
+  const shape = new Actor(artName, x, z, { y, scale, shadow: false, sink: 0, birth: 0.001, edge: color, flip }); let level = 0;
+  Object.assign(shape.mat, { transparent: true, alphaTest: 0.02, depthWrite: false }); shape.mat.color.copy(new T.Color(color).lerp(new T.Color('#ffffff'), 0.45)); shape.mesh.renderOrder = 11; shape.u.uFlip.value = flip ? 1 : 0; shape.u.uLit.value = 0.7;
+  onUpdate(() => { shape.p.y = y + Math.sin(G.time * 1.3 + x) * 0.05; });
+  const show = value => { level = value; shape.mesh.visible = value > 0.01; shape.mat.opacity = Math.min(1, 0.88 * value); }, change = (target, seconds) => { const start = level; return tween(seconds, t => show(lerp(start, target, t))); }; show(0);
+  return { shape, form(seconds = 1.6) { play('star'); shape.birth(seconds * 0.8); return change(1, seconds); }, to: (target, seconds = 1) => change(target, seconds), fade: (seconds = 1) => change(0, seconds) };
+}
+// 車輛：kind = wagon:1 wagon:2 chariot；前面有牲口拉，後面可以坐人
+export function cart(kind, x, z, { sp = 2.4, flip = false, beast = 'ox', s = 1, riders = [] } = {}) {
+  const w = new Actor(kind, x, z, { scale: s }), ch = kind === 'chariot', b = new Beast(beast, x, z + 0.1, { s: ch ? 0.92 : 0.9, sp }), o = { p: w.p, w, b, to: null, sp, flip, riders: [] }, dx = ch ? 3.3 : 4.1; b.rest = flip;
+  riders.forEach(([k, g, rx = 0, ry = 1.5, sc = 0.84], i) => { const a = new Actor(`human:${k}:side:${g}`, x, z, { shadow: false, scale: sc, sink: 0 }); a.rx = rx; a.ry = ry; a.kg = [k, g]; a.zo = -0.06 + i * 0.01; o.riders.push(a); });
+  onUpdate(dt => { let mv = false; if (o.to !== null) { const d = o.to - w.p.x, m = o.sp * dt; if (Math.abs(d) <= m) { w.p.x = o.to; o.to = null; } else { w.p.x += Math.sign(d) * m; o.flip = d < 0; mv = true; } } const f = o.flip ? -1 : 1; w.flip = o.flip; w.frame(0); w.p.y = groundAt(w.p.x, w.p.z) + (mv ? Math.abs(Math.sin(G.time * 9)) * 0.035 : 0); b.p.x = w.p.x + f * dx * s; b.p.z = w.p.z + 0.1; b.to = null; b.a.flip = b.rest = o.flip; b.a.anim = mv; if (mv && R() < dt * 5) dustUp(w.p.x - f * 1.4, w.p.z + 0.3, 2); o.riders.forEach(a => { a.p.set(w.p.x + f * a.rx * s, w.p.y + a.ry * s, w.p.z + a.zo); a.flip = o.flip; a.frame(0); }); });
+  o.go = nx => { o.to = nx; return until(() => o.to === null); }; return o;
+}
+
+// 尼羅河邊：後面是河，前面是岸
+export const river = (e, o = {}) => { const tr = field(e, { x0: -34, w: 100, n: 620, fl: 0.1, cr: 0.02, water: true, h: (x, z) => { const s = z + 5.6 + Math.sin(x * 0.2) * 0.5; return s < 0 && s > -15 ? -1.6 : 0.75; }, ...o }); for (let i = 0; i < 26; i++) new Actor('reeds:' + (1 + i % 3), -16 + i * 2.3 + (i % 3) * 0.4, -4.9 - (i % 2) * 0.3, { sway: 0.08 }); return tr; };

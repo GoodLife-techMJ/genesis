@@ -29,8 +29,8 @@ S.onHeard = () => { save.read[S.ch.num] = [...heardOf(S.ch.num)]; store(); hud()
 S.onName = () => store();
 S.onDay = d => { if (d <= S.ch.parts.length) { save.at = [S.ch.num, d]; store(); } hud(); };
 S.onEnd = () => {
-  const next = CHAPTERS[S.ch.num]; $('finh').textContent = `${S.ch.cn}　完`; $('finline').textContent = godText(S.ch.end); $('fintext').textContent = `讀${S.ch.cn}全文`; $('again').onclick = () => start(S.ch.num, 1);
-  $('next').hidden = !next; if (next) { $('next').textContent = `走進${next.cn}　${next.title}`; $('next').onclick = () => start(next.num, 1); } else save.at = null; $('finmore').hidden = !!next; $('finmore').textContent = `第${cnNum(S.ch.num + 1)}章的場景還沒有製作`; store();
+  const next = CHAPTERS[S.ch.num]; const isLastChapter = S.ch.num === 50; $('finh').textContent = isLastChapter ? '創世記　完' : `${S.ch.cn}　完`; $('finline').textContent = godText(S.ch.end); $('fintext').textContent = `讀${S.ch.cn}全文`; $('again').onclick = () => start(S.ch.num, 1);
+  $('next').hidden = !next; if (next) { $('next').textContent = `走進${next.cn}　${next.title}`; $('next').onclick = () => start(next.num, 1); } else save.at = null; $('finmore').hidden = !!next; $('finmore').textContent = isLastChapter ? '創世記五十章，到這裡走完了' : `第${cnNum(S.ch.num + 1)}章的場景還沒有製作`; store();
   $('fin').hidden = false; document.body.dataset.mode = 'end'; rig.reserve = innerHeight - $('finh').getBoundingClientRect().top; // 結尾畫面也讓出人物
 };
 function start(c, part = 1) { document.activeElement?.blur(); unlock(); leave(); document.body.dataset.mode = 'play'; $('book').close?.(); G.paused = false; playFrom(c, part); }
